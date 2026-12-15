@@ -19,7 +19,7 @@ function GroupPanel({
   const [newMemberName, setNewMemberName] = useState('')
   const [error, setError] = useState('')
 
-  function handleCreateGroup(event) {
+  async function handleCreateGroup(event) {
     event.preventDefault()
     const names = [firstMember.trim(), secondMember.trim()]
 
@@ -33,11 +33,12 @@ function GroupPanel({
       return
     }
 
-    onCreateGroup(draftGroupName.trim(), names)
-    setError('')
+    if (await onCreateGroup(draftGroupName.trim(), names)) {
+      setError('')
+    }
   }
 
-  function handleAddMember(event) {
+  async function handleAddMember(event) {
     event.preventDefault()
     const name = newMemberName.trim()
 
@@ -51,14 +52,21 @@ function GroupPanel({
       return
     }
 
-    onAddMember(name)
-    setNewMemberName('')
-    setError('')
+    if (await onAddMember(name)) {
+      setNewMemberName('')
+      setError('')
+    }
   }
 
   function handleRemoveMember(member) {
-    const hasPaidExpenses = expenses.some((expense) => expense.paidBy === member.id)
-    if (members.length <= MIN_MEMBERS || hasPaidExpenses) return
+    const hasPaidExpenses = expenses.some((expense) => expense.paidBy === member.name)
+    if (members.length <= MIN_MEMBERS) return
+    if (
+      hasPaidExpenses &&
+      !window.confirm(`Removing ${member.name} will also delete their expenses. Continue?`)
+    ) {
+      return
+    }
     onRemoveMember(member.id)
   }
 
@@ -124,9 +132,9 @@ function GroupPanel({
           <div className="member-list">
             {members.map((member) => {
               const hasPaidExpenses = expenses.some(
-                (expense) => expense.paidBy === member.id,
+                (expense) => expense.paidBy === member.name,
               )
-              const canRemove = members.length > MIN_MEMBERS && !hasPaidExpenses
+              const canRemove = members.length > MIN_MEMBERS
 
               return (
                 <div className="member-row" key={member.id}>
@@ -136,7 +144,7 @@ function GroupPanel({
                     <span className="member-paid">
                       {formatCurrency(
                         expenses
-                          .filter((expense) => expense.paidBy === member.id)
+                          .filter((expense) => expense.paidBy === member.name)
                           .reduce((total, expense) => total + Number(expense.amount), 0),
                       )}
                     </span>
@@ -148,10 +156,10 @@ function GroupPanel({
                     onClick={() => handleRemoveMember(member)}
                     title={
                       canRemove
-                        ? `Remove ${member.name}`
-                        : hasPaidExpenses
-                          ? 'Remove their expenses before removing this member'
-                          : 'A group needs at least two members'
+                        ? hasPaidExpenses
+                          ? `Remove ${member.name} and their expenses`
+                          : `Remove ${member.name}`
+                        : 'A group needs at least two members'
                     }
                     type="button"
                   >

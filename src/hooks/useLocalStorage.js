@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 export function useLocalStorage(key, initialValue) {
   const [initialState] = useState(() => {
@@ -20,7 +20,7 @@ export function useLocalStorage(key, initialValue) {
   const [storageError, setStorageError] = useState(initialState.error)
   const valueRef = useRef(value)
 
-  function updateValue(nextValue) {
+  const updateValue = useCallback((nextValue) => {
     const updatedValue =
       typeof nextValue === 'function' ? nextValue(valueRef.current) : nextValue
     valueRef.current = updatedValue
@@ -32,7 +32,7 @@ export function useLocalStorage(key, initialValue) {
       setStorageError('Your latest changes could not be saved in this browser.')
     }
     setValue(updatedValue)
-  }
+  }, [key])
 
   return [value, updateValue, storageError]
 }

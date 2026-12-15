@@ -21,7 +21,7 @@ export function getExpenseSummary(members, expenses) {
 
   const balances = members.map((member, index) => {
     const paidPaise = expenses.reduce((total, expense) => {
-      if (expense.paidBy !== member.id) return total
+      if (expense.paidBy !== member.name) return total
       return total + Math.round(Number(expense.amount) * 100)
     }, 0)
     const memberSharePaise =

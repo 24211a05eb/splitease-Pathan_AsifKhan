@@ -6,7 +6,7 @@ function ExpenseForm({ members, onAddExpense }) {
   const [paidBy, setPaidBy] = useState('')
   const [error, setError] = useState('')
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     const cleanDescription = description.trim()
     const numericAmount = Number(amount)
@@ -21,11 +21,12 @@ function ExpenseForm({ members, onAddExpense }) {
       return
     }
 
-    onAddExpense({
+    const added = await onAddExpense({
       description: cleanDescription,
       amount: Math.round(numericAmount * 100) / 100,
       paidBy,
     })
+    if (!added) return
     setDescription('')
     setAmount('')
     setPaidBy('')
@@ -67,7 +68,7 @@ function ExpenseForm({ members, onAddExpense }) {
           >
             <option value="">Choose a member</option>
             {members.map((member) => (
-              <option key={member.id} value={member.id}>
+              <option key={member.id} value={member.name}>
                 {member.name}
               </option>
             ))}
