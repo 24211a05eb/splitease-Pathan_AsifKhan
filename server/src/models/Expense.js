@@ -27,4 +27,4 @@ const expenseSchema = new mongoose.Schema({
   },
 })
 
-export default mongoose.model('Expense', expenseSchema)
+export default expenseSchema

@@ -11,7 +11,6 @@ function GroupPanel({
   onCreateGroup,
   onAddMember,
   onRemoveMember,
-  onResetGroup,
 }) {
   const [draftGroupName, setDraftGroupName] = useState('')
   const [firstMember, setFirstMember] = useState('')
@@ -75,7 +74,7 @@ function GroupPanel({
       <div className="panel-heading">
         <div>
           <p className="section-kicker">THE PEOPLE</p>
-          <h2 id="group-title">{groupName || 'Your group'}</h2>
+          <h2 id="group-title">{groupName || 'Create a group'}</h2>
         </div>
         {groupName && (
           <span className="member-count">
@@ -189,9 +188,7 @@ function GroupPanel({
           )}
           <div className="group-footer">
             <span>{MAX_MEMBERS - members.length} spots remaining</span>
-            <button className="text-button" onClick={onResetGroup} type="button">
-              Start a new group
-            </button>
+
           </div>
           {error && (
             <p className="form-error" role="alert">

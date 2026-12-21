@@ -910,3 +910,28 @@
     height: 30px;
   }
 }
+
+.auth-panel {
+  max-width: 430px;
+  margin: 5vh auto;
+  padding: clamp(22px, 4vw, 36px);
+}
+
+.auth-panel h1 { margin: 0; letter-spacing: -1px; }
+.auth-panel form { margin: 26px 0 18px; }
+.group-entry { display: flex; align-items: center; gap: 16px; }
+.open-group {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  color: var(--color-ink);
+  padding: 0;
+}
+.open-group strong { font-size: 19px; }
+.open-group:hover strong { color: var(--color-primary); }
+.open-group span { color: #52655d; font-size: 14px; }
+.group-entry .text-button { color: #a73a34; }
+.header-note, .open-group, h1, h2 { overflow-wrap: anywhere; }

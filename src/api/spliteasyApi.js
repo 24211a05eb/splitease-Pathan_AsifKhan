@@ -3,12 +3,16 @@ const API_BASE_URL = (
 ).replace(/\/+$/, '')
 
 async function request(path, { method = 'GET', body } = {}) {
+  const token = sessionStorage.getItem('token')
   let response
 
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
-      headers: body ? { 'Content-Type': 'application/json' } : {},
+      headers: {
+        ...(body && { 'Content-Type': 'application/json' }),
+        ...(token && { Authorization: 'Bearer ' + token }),
+      },
       body: body ? JSON.stringify(body) : undefined,
     })
   } catch (error) {
@@ -20,6 +24,8 @@ async function request(path, { method = 'GET', body } = {}) {
     }
     throw error
   }
+
+  if (response.status === 401 && token) logout()
 
   let data
   try {
@@ -35,19 +41,28 @@ async function request(path, { method = 'GET', body } = {}) {
   return data
 }
 
+export function logout() {
+  sessionStorage.removeItem('token')
+  window.location.reload()
+}
+
 export const spliteasyApi = {
-  getPeople: () => request('/people'),
-  addPerson: (name) =>
-    request('/people', { method: 'POST', body: { name } }),
-  deletePerson: (id) => request(`/people/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-  getExpenses: () => request('/expenses'),
-  addExpense: (details) =>
-    request('/expenses', { method: 'POST', body: details }),
-  updateExpense: (id, details) =>
-    request(`/expenses/${encodeURIComponent(id)}`, {
-      method: 'PUT',
-      body: details,
-    }),
-  deleteExpense: (id) =>
-    request(`/expenses/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  authenticate: (mode, body) => request('/auth/' + mode, { method: 'POST', body }),
+  me: () => request('/auth/me'),
+  groups: () => request('/groups'),
+  createGroup: (name, members) => request('/groups', { method: 'POST', body: { name, members } }),
+  deleteGroup: id => request('/groups/' + id, { method: 'DELETE' }),
+}
+
+export function groupApi(id) {
+  const path = '/groups/' + id
+  const expenses = path + '/expenses'
+  return {
+    getExpenses: () => request(expenses),
+    addExpense: body => request(expenses, { method: 'POST', body }),
+    updateExpense: (expenseId, body) => request(expenses + '/' + expenseId, { method: 'PUT', body }),
+    deleteExpense: expenseId => request(expenses + '/' + expenseId, { method: 'DELETE' }),
+    addMember: name => request(path + '/members', { method: 'POST', body: { name } }),
+    removeMember: name => request(path + '/members/' + encodeURIComponent(name), { method: 'DELETE' }),
+  }
 }

@@ -1,14 +1,14 @@
 import cors from 'cors'
 import express from 'express'
-import expensesRouter from './routes/expenses.js'
-import peopleRouter from './routes/people.js'
+import authRouter, { authenticate } from './routes/auth.js'
+import groupsRouter from './routes/groups.js'
 
 const app = express()
 
 app.use(cors())
 app.use(express.json())
-app.use('/api/people', peopleRouter)
-app.use('/api/expenses', expensesRouter)
+app.use('/api/auth', authRouter)
+app.use('/api/groups', authenticate, groupsRouter)
 
 app.use((req, res) => {
   res.status(404).json({ error: 'API route was not found.' })
@@ -23,6 +23,12 @@ app.use((error, req, res, next) => {
     return next(error)
   }
 
+  if (error.name === 'ValidationError') {
+    return res.status(400).json({ error: Object.values(error.errors)[0].message })
+  }
+  if (error.name === 'VersionError' || error.name === 'DocumentNotFoundError') {
+    return res.status(409).json({ error: 'Group changed. Reopen it and try again.' })
+  }
   console.error('Unhandled API error:', error)
   return res.status(500).json({ error: 'The request could not be completed.' })
 })
