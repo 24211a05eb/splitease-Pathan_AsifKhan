@@ -36,7 +36,7 @@ function Auth({ onLogin }) {
         <label>Password<input required type="password" name="password"
           autoComplete={register ? 'new-password' : 'current-password'} /></label>
         {error && <p role="alert" className="form-error">{error}</p>}
-        <button disabled={busy} className="button button-primary">{action}</button>
+        <button disabled={busy} className="button button-primary">{busy ? "Please wait…" : action}</button>
       </form>
       <button className="text-button" disabled={busy} onClick={() => {
         setRegister(!register)
@@ -49,6 +49,7 @@ function Auth({ onLogin }) {
 }
 
 function Groups({ open }) {
+  const [busy, setBusy] = useState(false)
   const [groups, setGroups] = useState(null)
   const [error, setError] = useState('')
 
@@ -62,22 +63,28 @@ function Groups({ open }) {
 
   async function create(name, members) {
     try {
+      setBusy(true)
       open(await api.createGroup(name, members))
       return true
     } catch (err) {
       setError(err.message)
       return false
+    } finally {
+      setBusy(false)
     }
   }
 
   async function remove(group) {
     if (!window.confirm('Delete ' + group.name + ' and all its expenses?')) return
     try {
+      setBusy(true)
       await api.deleteGroup(group.id)
       setGroups(items => items.filter(item => item.id !== group.id))
       setError('')
     } catch (err) {
       setError(err.message)
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -91,7 +98,8 @@ function Groups({ open }) {
         </div>
       </div>
       {error && <p role="alert" className="api-error">{error}</p>}
-      <div className="dashboard-grid">
+      {busy && <p role="status">Saving groups…</p>}
+      <fieldset className="dashboard-grid expense-fields" disabled={busy}>
         <section className="dashboard-main-column">
           {!groups && !error && <p role="status">Loading groups…</p>}
           {groups?.length === 0 && <div className="panel empty-state">
@@ -109,7 +117,7 @@ function Groups({ open }) {
           ))}
         </section>
         <GroupPanel onCreateGroup={create} />
-      </div>
+      </fieldset>
     </>
   )
 }

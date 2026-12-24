@@ -1,3 +1,4 @@
+import SettleUp from './components/SettleUp.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import BalanceList from './components/BalanceList.jsx'
 import ExpenseForm from './components/ExpenseForm.jsx'
@@ -11,11 +12,13 @@ export default function Expenses({ group, onBack }) {
   const api = useMemo(() => groupApi(group.id), [group.id])
   const [names, setNames] = useState(group.members)
   const members = names.map(name => ({ id: name, name }))
-  const [expenses, setExpenses] = useState([])
+  const [expenses, setExpenses] = useState(null)
   const [loading, setLoading] = useState(true)
   const [apiError, setApiError] = useState('')
   const [notice, setNotice] = useState('')
-  const summary = getExpenseSummary(members, expenses)
+  const summary = getExpenseSummary(members, expenses ?? [])
+  const [revision, setRevision] = useState(0)
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -29,29 +32,41 @@ export default function Expenses({ group, onBack }) {
 
   async function addMember(name) {
     setApiError('')
+    setNotice('')
+    setSaving(true)
     try {
       setNames((await api.addMember(name)).members)
+      setRevision(value => value + 1)
       setNotice(name + ' was added.')
       return true
     } catch (error) {
       setApiError(error.message)
       return false
+    } finally {
+      setSaving(false)
     }
   }
 
   async function removeMember(name) {
     setApiError('')
+    setNotice('')
+    setSaving(true)
     try {
       setNames((await api.removeMember(name)).members)
       setExpenses(items => items.filter(item => item.paidBy !== name))
+      setRevision(value => value + 1)
       setNotice(name + ' was removed.')
     } catch (error) {
       setApiError(error.message)
+    } finally {
+      setSaving(false)
     }
   }
 
   async function addExpense(expenseDetails) {
     setApiError('')
+    setNotice('')
+    setSaving(true)
     try {
       const expense = await api.addExpense(expenseDetails)
       setExpenses((current) =>
@@ -59,16 +74,21 @@ export default function Expenses({ group, onBack }) {
           (left, right) => new Date(right.date) - new Date(left.date),
         ),
       )
+      setRevision(value => value + 1)
       setNotice(`${expense.description} was added.`)
       return true
     } catch (error) {
       setApiError(error.message)
       return false
+    } finally {
+      setSaving(false)
     }
   }
 
   async function updateExpense(expenseId, expenseDetails) {
     setApiError('')
+    setNotice('')
+    setSaving(true)
     try {
       const updatedExpense = await api.updateExpense(
         expenseId,
@@ -81,23 +101,31 @@ export default function Expenses({ group, onBack }) {
           )
           .sort((left, right) => new Date(right.date) - new Date(left.date)),
       )
+      setRevision(value => value + 1)
       setNotice(`${updatedExpense.description} was updated.`)
       return true
     } catch (error) {
       setApiError(error.message)
       return false
+    } finally {
+      setSaving(false)
     }
   }
 
   async function deleteExpense(expenseId) {
     const expense = expenses.find((item) => item.id === expenseId)
     setApiError('')
+    setNotice('')
+    setSaving(true)
     try {
       await api.deleteExpense(expenseId)
       setExpenses((current) => current.filter((item) => item.id !== expenseId))
+      setRevision(value => value + 1)
       if (expense) setNotice(`${expense.description} was deleted.`)
     } catch (error) {
       setApiError(error.message)
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -114,6 +142,8 @@ export default function Expenses({ group, onBack }) {
         <p className="loading-message" role="status">
           Loading expenses…
         </p>
+      ) : !expenses ? (
+        <p role="alert" className="api-error">{apiError} <button onClick={onBack}>Return to groups</button></p>
       ) : (
         <>
           {apiError && (
@@ -136,7 +166,9 @@ export default function Expenses({ group, onBack }) {
           )}
           <SummaryCards expenses={expenses} members={members} summary={summary} />
 
-          <div className="dashboard-grid">
+          <SettleUp api={api} key={revision} />
+          {saving && <p role="status">Saving changes…</p>}
+          <fieldset disabled={saving} className="dashboard-grid expense-fields">
             <div className="dashboard-main-column">
               <section className="panel add-expense-panel" aria-labelledby="add-expense-title">
                 <div className="panel-heading">
@@ -172,7 +204,7 @@ export default function Expenses({ group, onBack }) {
                 memberCount={members.length}
               />
             </aside>
-          </div>
+          </fieldset>
         </>
       )}
 

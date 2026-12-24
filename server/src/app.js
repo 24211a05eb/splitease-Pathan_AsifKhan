@@ -5,7 +5,9 @@ import groupsRouter from './routes/groups.js'
 
 const app = express()
 
-app.use(cors())
+const client = process.env.CLIENT_URL || 'http://localhost:5173'
+app.use(cors({ origin: [client.replace(/\/$/, '')] }))
+app.get('/api/health', (req, res) => res.json({ status: 'ok' }))
 app.use(express.json())
 app.use('/api/auth', authRouter)
 app.use('/api/groups', authenticate, groupsRouter)

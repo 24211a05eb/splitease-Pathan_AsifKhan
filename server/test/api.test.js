@@ -59,6 +59,19 @@ test('private groups and expense lifecycle across two accounts', async t => {
   await request(400, a, list, 'POST', { ...item, paidBy: 'Lee' })
   await request(400, a, list, 'POST', { ...item, amount: -5 })
   const expense = await request(201, a, list, 'POST', item)
+  const settlements = path + '/settlements'
+  await request(401, null, settlements)
+  await request(404, b, settlements)
+  const result = await request(200, a, settlements)
+  assert.deepEqual(result.payments, [{ from: 'Bo', to: 'Ana', amount: 60 }])
+  for (const origin of ['http://localhost:5173', 'https://other.example']) {
+    const health = await fetch('http://127.0.0.1:' + server.address().port + '/api/health', {
+      headers: { origin },
+    })
+    assert.equal(health.status, 200)
+    assert.equal(health.headers.get('access-control-allow-origin'),
+      origin === 'http://localhost:5173' ? origin : null)
+  }
   const url = list + '/' + expense.id
   for (const [route, method] of [[path, 'DELETE'], [list, 'GET'], [list, 'POST'],
     [url, 'PUT'], [url, 'DELETE'], [path + '/members', 'POST']]) {

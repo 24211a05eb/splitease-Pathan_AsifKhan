@@ -1,3 +1,4 @@
+import { calculateSettlements } from '../utils/settlements.js'
 import { Router } from 'express'
 import mongoose from 'mongoose'
 import Group from '../models/Group.js'
@@ -51,6 +52,10 @@ router.delete('/:id/members/:name', async (req, res) => {
   group.expenses = group.expenses.filter(expense => expense.paidBy !== name)
   await group.save()
   res.json(summary(group))
+})
+
+router.get('/:id/settlements', (req, res) => {
+  res.json(calculateSettlements(req.group.members, req.group.expenses))
 })
 
 router.get('/:id/expenses', (req, res) => {

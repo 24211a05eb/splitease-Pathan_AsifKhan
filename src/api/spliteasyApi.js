@@ -58,6 +58,7 @@ export function groupApi(id) {
   const path = '/groups/' + id
   const expenses = path + '/expenses'
   return {
+    getSettlements: () => request(path + '/settlements'),
     getExpenses: () => request(expenses),
     addExpense: body => request(expenses, { method: 'POST', body }),
     updateExpense: (expenseId, body) => request(expenses + '/' + expenseId, { method: 'PUT', body }),

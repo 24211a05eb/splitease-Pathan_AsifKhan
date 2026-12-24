@@ -935,3 +935,39 @@
 .open-group span { color: #52655d; font-size: 14px; }
 .group-entry .text-button { color: #a73a34; }
 .header-note, .open-group, h1, h2 { overflow-wrap: anywhere; }
+
+.expense-fields { border: 0; margin: 0; padding: 0; min-width: 0; }
+.settlements {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
+  background: #edf8f1;
+  border-color: #cbe7d7;
+  color: #174934;
+  font-size: 15px;
+}
+.settlements h2, .settlements ol, .settlements p { margin: 0; }
+.settlements h2 { margin-top: 6px; font-size: 24px; letter-spacing: -0.8px; }
+.settlements ol { padding: 0; list-style: none; }
+.settlements li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.settlements li + li { border-top: 1px solid #cbe7d7; }
+.settlements b { font-variant-numeric: tabular-nums; }
+.expense-fields:disabled { opacity: .7; }
+@media (max-width: 720px) {
+  .settlements, .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+  .settlements { gap: 12px; }
+  .summary-value, .member-name, .balance-person { overflow-wrap: anywhere; }
+}
+@media (max-width: 420px) {
+  .header-note { display: none; }
+  .dashboard-side-column { grid-template-columns: minmax(0, 1fr); }
+}
