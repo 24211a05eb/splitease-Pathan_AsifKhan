@@ -1,5 +1,9 @@
 # SplitEasy — Week 4
 
+[Open SplitEasy](https://spliteasy-24211a05eb.vercel.app) · [Check API health](https://spliteasy-api-24211a05eb.onrender.com/api/health)
+
+The free backend may take about a minute to wake up. The health endpoint returns `{"status":"ok"}` when ready.
+
 SplitEasy tracks expenses and equal shares in INR. Each account has private groups. Member names are labels for splitting expenses and do not grant other accounts access.
 
 ## Settle Up
